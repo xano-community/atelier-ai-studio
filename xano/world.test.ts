@@ -9,8 +9,9 @@ import { KB_WORDS } from "./function/knowledge/absorb";
 import { PAID_STORAGE_KINDS } from "./function/runs/start";
 import { KB_DIMENSIONS } from "./table/knowledge/kb_passage";
 import { price } from "./table/studio/price";
+import { WORK_ENDS, WORK_STARTS } from "./seed-clock";
 import {
-  ALEX, FREE_PLAN_RECIPE, JORDAN, LAUNCH_KIT, SAM, SAMPLE_RUN, SEED_APPROVALS, SEED_ASSETS, SEED_BRAND, SEED_BRAND_IMAGES, SEED_KB_SOURCES, SEED_LEDGER, SEED_MEDIA,
+  ALEX, FREE_PLAN_RECIPE, JORDAN, LAUNCH_KIT, SAM, SAMPLE_RUN, SEED_APPROVALS, SEED_CLOCK, SEED_ASSETS, SEED_BRAND, SEED_BRAND_IMAGES, SEED_KB_SOURCES, SEED_LEDGER, SEED_MEDIA,
   SEED_MONTHS, SEED_EASEL_TURNS, SEED_NOTIFICATIONS, SEED_PASSAGES, SEED_RECIPES, SEED_RECIPE_STEPS, SEED_RUNS, SEED_STEPS, homeSpend, monthOf,
 } from "./world";
 
@@ -72,9 +73,11 @@ describe("the runs", () => {
     expect(SEED_RUNS.length).toBeLessThanOrEqual(44);
     const states = new Set(SEED_RUNS.map((r) => r.status));
     for (const s of ["done", "partial", "failed", "waiting_approval", "declined", "running"]) expect(states, s).toContain(s);
+    // Two weeks of working days, counted on the seed clock: in calendar days the span grows over a weekend, so a deploy
+    // on a Monday morning sees seventeen days where one on a Thursday sees fourteen.
     const oldest = Math.min(...SEED_RUNS.map((r) => r.created_at));
-    expect(Date.now() - oldest).toBeLessThan(16 * 86_400_000);
-    expect(Date.now() - oldest).toBeGreaterThan(9 * 86_400_000);
+    expect(oldest).toBeGreaterThanOrEqual(SEED_CLOCK.at(12, WORK_STARTS));
+    expect(oldest).toBeLessThanOrEqual(SEED_CLOCK.at(8, WORK_ENDS));
   });
   it("number their steps from 1 and point each step at an earlier one it needs", () => {
     SEED_RUNS.forEach((r, i) => {
