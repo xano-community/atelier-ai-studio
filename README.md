@@ -243,7 +243,7 @@ The demo is for trying Atelier. For real use, deploy the production entry. `xano
 - **Can I use my own model keys for the statements?** No. The statements run on Xano AI credits. Easel is the exception, as above.
 
 <!-- BEGIN:xanosdk-built-with -->
-<!-- xanosdk 1.0.22 — generated; edits inside this block are overwritten -->
+<!-- xanosdk 1.0.34 — generated; edits inside this block are overwritten -->
 
 ## Built with
 
